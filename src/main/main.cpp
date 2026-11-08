@@ -7,6 +7,7 @@
 #include "plugin/NoiseGenerator.hpp"
 #include "plugin/OrganGenerator.hpp"
 #include "plugin/ParamMultiplex.hpp"
+#include "plugin/SpectralEqEffect.hpp"
 
 static struct {
   clap_plugin_descriptor_t const* desc;
@@ -31,6 +32,10 @@ static struct {
     {
         .desc = OrganGenerator::descriptor_get(),
         .create = OrganGenerator::s_create,
+    },
+    {
+        .desc = SpectralEqEffect::descriptor_get(),
+        .create = SpectralEqEffect::s_create,
     },
 };
 

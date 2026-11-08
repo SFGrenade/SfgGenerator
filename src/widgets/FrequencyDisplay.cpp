@@ -27,10 +27,10 @@ FrequencyDisplay::FrequencyDisplay( double sampleRate, std::shared_ptr< spdlog::
   hann( fftWindow_.data(), fftInputSize_, false );
   // nuttallwin_octave( fftWindow_.data(), fftInputSize_, false );
   fftInput_.resize( fftInputSize_, 0.0 );
-  fftOutput_ = std::make_shared< fftwf_complex[] >( fftOutputSize_ );
+  fftOutput_.reset( reinterpret_cast< std::complex< float >* >( fftwf_alloc_complex( fftOutputSize_ ) ) );
   curatedFftOutput_.resize( fftOutputSize_, FftOutputInformation{} );
 
-  fftPlan_ = make_fftw_shared_ptr( fftwf_plan_dft_r2c_1d( fftInputSize_, fftInput_.data(), fftOutput_.get(), FFTW_MEASURE ) );
+  fftPlan_.reset( fftwf_plan_dft_r2c_1d( fftInputSize_, fftInput_.data(), reinterpret_cast< fftwf_complex* >( fftOutput_.get() ), FFTW_MEASURE ) );
 }
 
 FrequencyDisplay::~FrequencyDisplay() {}
@@ -212,18 +212,15 @@ void FrequencyDisplay::TryCalcFft() {
     }
   }
   for( size_t i = 0; i < fftOutputSize_; i++ ) {
-    fftOutput_[i][0] = 0.0f;
-    fftOutput_[i][1] = 0.0f;
+    fftOutput_[i] = {};
   }
   fftwf_execute( fftPlan_.get() );
 
   for( size_t i = 0; i < fftOutputSize_; i++ ) {
-    std::complex< float > out( fftOutput_[i][0], fftOutput_[i][1] );
-
     curatedFftOutput_[i].frequency = float( i ) * float( sampleRate_ ) / float( fftInputSize_ );
-    curatedFftOutput_[i].magnitude = std::abs( out ) / float( fftOutputSize_ - 1 );
+    curatedFftOutput_[i].magnitude = std::abs( fftOutput_[i] ) / float( fftOutputSize_ - 1 );
     curatedFftOutput_[i].magnitudeInDB = 20.0f * std::log10( curatedFftOutput_[i].magnitude + 1e-12f );
-    curatedFftOutput_[i].phase = std::arg( out ) * 180.0f / std::numbers::pi_v< float >;
+    curatedFftOutput_[i].phase = std::arg( fftOutput_[i] ) * 180.0f / std::numbers::pi_v< float >;
   }
 }
 

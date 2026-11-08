@@ -51,8 +51,8 @@ class FrequencyDisplay : public Widget {
   size_t fftOutputSize_ = 0;
   std::vector< double > fftWindow_;
   std::vector< float > fftInput_;
-  std::shared_ptr< fftwf_complex[] > fftOutput_;
-  std::shared_ptr< fftwf_plan_s > fftPlan_;
+  std::unique_ptr< std::complex< float >[], void ( * )( std::complex< float >* ) > fftOutput_ { nullptr, reinterpret_cast< void ( * )( std::complex< float >* ) >( fftwf_free ) };
+  std::unique_ptr< fftwf_plan_s, void ( * )( fftwf_plan_s* ) > fftPlan_{ nullptr, reinterpret_cast< void ( * )( fftwf_plan_s* ) >( fftwf_free ) };
   std::vector< FftOutputInformation > curatedFftOutput_;
 
   private:
