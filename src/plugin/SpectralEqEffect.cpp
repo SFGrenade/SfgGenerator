@@ -60,7 +60,7 @@ bool SpectralEqEffect::activate( double sample_rate, uint32_t min_frames_count, 
     fftInputSize_ = fftInputSize_ << 1;
   }
   fftOutputSize_ = fftInputSize_ / 2 + 1;
-  fftHopSize_ = fftInputSize_ / 4;
+  fftHopSize_ = fftInputSize_ / 2;
 
   mainInputLeft_.samples_.set_capacity( fftInputSize_ );
   mainInputLeft_.samples_.resize( fftInputSize_, 0.0f );
@@ -111,8 +111,8 @@ bool SpectralEqEffect::activate( double sample_rate, uint32_t min_frames_count, 
   mainInputRight_.fftPlan_.reset( fftwf_plan_dft_r2c_1d( fftInputSize_, mainInputRight_.fftInput_.get(), reinterpret_cast< fftwf_complex* >( mainInputRight_.fftOutput_.get() ), FFTW_MEASURE ) );
   sideInputLeft_.fftPlan_.reset( fftwf_plan_dft_r2c_1d( fftInputSize_, sideInputLeft_.fftInput_.get(), reinterpret_cast< fftwf_complex* >( sideInputLeft_.fftOutput_.get() ), FFTW_MEASURE ) );
   sideInputRight_.fftPlan_.reset( fftwf_plan_dft_r2c_1d( fftInputSize_, sideInputRight_.fftInput_.get(), reinterpret_cast< fftwf_complex* >( sideInputRight_.fftOutput_.get() ), FFTW_MEASURE ) );
-  mainOutputLeft_.fftPlan_.reset( fftwf_plan_dft_c2r_1d( fftOutputSize_, reinterpret_cast< fftwf_complex* >( mainOutputLeft_.fftInput_.get() ), mainOutputLeft_.fftOutput_.get(), FFTW_MEASURE ) );
-  mainOutputRight_.fftPlan_.reset( fftwf_plan_dft_c2r_1d( fftOutputSize_, reinterpret_cast< fftwf_complex* >( mainOutputRight_.fftInput_.get() ), mainOutputRight_.fftOutput_.get(), FFTW_MEASURE ) );
+  mainOutputLeft_.fftPlan_.reset( fftwf_plan_dft_c2r_1d( fftInputSize_, reinterpret_cast< fftwf_complex* >( mainOutputLeft_.fftInput_.get() ), mainOutputLeft_.fftOutput_.get(), FFTW_MEASURE ) );
+  mainOutputRight_.fftPlan_.reset( fftwf_plan_dft_c2r_1d( fftInputSize_, reinterpret_cast< fftwf_complex* >( mainOutputRight_.fftInput_.get() ), mainOutputRight_.fftOutput_.get(), FFTW_MEASURE ) );
 
   pushedSamples_ = 0;
 
@@ -315,7 +315,7 @@ clap_process_status SpectralEqEffect::process( clap_process_t const* process ) {
         sideInputRight_.samples_.push_back( sideInRight );
         pushedSamples_++;
 
-        if( pushedSamples_ >= fftHopSize_ ) {
+        if( pushedSamples_ >= fftInputSize_ ) {
           // Copy samples to FFT input buffers (apply window)
           for( size_t fftI = 0; fftI < fftInputSize_; fftI++ ) {
             mainInputLeft_.fftInput_[fftI] = mainInputLeft_.samples_[fftI] * mainInputLeft_.fftWindow_[fftI];
@@ -366,12 +366,13 @@ clap_process_status SpectralEqEffect::process( clap_process_t const* process ) {
 
           // Overlap-add: accumulate IFFT results into output buffer
           const float norm = 1.0f / float( fftInputSize_ );
+          // const float norm = 1.0f;
           for( size_t j = 0; j < fftInputSize_; ++j ) {
             mainOutputLeft_.samples_[j] += norm * mainOutputLeft_.fftOutput_[j];
             mainOutputRight_.samples_[j] += norm * mainOutputRight_.fftOutput_[j];
           }
 
-          pushedSamples_ = 0;
+          pushedSamples_ -= fftHopSize_;
         }
         // write from fft output
         if( process->audio_outputs[0].data32 ) {
