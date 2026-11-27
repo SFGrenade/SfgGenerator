@@ -20,7 +20,7 @@
 #include <string>
 #include <vector>
 
-class OrganGenerator : BasePlugin {
+class OrganGenerator : public BasePlugin {
   using _base_ = BasePlugin;
   using _base_::_base_;
   using _pb_ = SfgGenerator::Proto::OrganGenerator;

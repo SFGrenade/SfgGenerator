@@ -18,7 +18,7 @@
 #include <cstdint>
 #include <string>
 
-class AudioLerpEffect : BasePlugin {
+class AudioLerpEffect : public BasePlugin {
   using _base_ = BasePlugin;
   using _base_::_base_;
   using _pb_ = SfgGenerator::Proto::AudioLerpEffect;

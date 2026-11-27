@@ -17,7 +17,7 @@
 #include <cstdint>
 #include <string>
 
-class ParamMultiplex : BasePlugin {
+class ParamMultiplex : public BasePlugin {
   using _base_ = BasePlugin;
   using _base_::_base_;
   using _pb_ = SfgGenerator::Proto::ParamMultiplex;

@@ -22,7 +22,7 @@
 #include <cstdint>
 #include <string>
 
-class SpectralEqEffect : BasePlugin {
+class SpectralEqEffect : public BasePlugin {
   using _base_ = BasePlugin;
   using _base_::_base_;
   using _pb_ = SfgGenerator::Proto::SpectralEqEffect;
@@ -78,6 +78,7 @@ class SpectralEqEffect : BasePlugin {
   void gui_suggest_title( std::string const& title ) override;
   bool gui_show( void ) override;
   bool gui_hide( void ) override;
+  uint32_t latency_get( void ) override;
   // uint32_t params_count( void ) override;
   // bool params_get_info( uint32_t param_index, clap_param_info_t* out_param_info ) override;
   // bool params_get_value( clap_id param_id, double* out_value ) override;
@@ -91,6 +92,7 @@ class SpectralEqEffect : BasePlugin {
   protected:
   bool supports_audio_ports() const override;
   bool supports_gui() const override;
+  bool supports_latency() const override;
   // bool supports_params() const override;
   bool supports_state() const override;
 
@@ -105,20 +107,15 @@ class SpectralEqEffect : BasePlugin {
   std::shared_ptr< SDL_Renderer > guiWindowRenderer_ = nullptr;
   std::unique_ptr< Timer > guiTimer_ = nullptr;
   size_t pushedSamples_ = 0;
-  size_t writtenSamples_ = 0;
-  size_t readBase_ = 0;
-  size_t writeBase_ = 0;
   size_t fftInputSize_ = 0;
-  size_t fftHopSize_ = 0;
   size_t fftOutputSize_ = 0;
+  size_t fftHopSize_ = 0;
   FftInputSingleChannel mainInputLeft_{};
   FftInputSingleChannel mainInputRight_{};
   FftInputSingleChannel sideInputLeft_{};
   FftInputSingleChannel sideInputRight_{};
   FftOutputSingleChannel mainOutputLeft_{};
   FftOutputSingleChannel mainOutputRight_{};
-  std::vector< float > fftLeftOverlapAccumulator_{};
-  std::vector< float > fftRightOverlapAccumulator_{};
 
   void guiTimerCallback();
   float averageOf( boost::circular_buffer< float > const& buffer ) const;

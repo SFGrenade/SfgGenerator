@@ -22,7 +22,7 @@
 #include <string>
 #include <vector>
 
-class NoiseGenerator : BasePlugin {
+class NoiseGenerator : public BasePlugin {
   using _base_ = BasePlugin;
   using _base_::_base_;
   using _pb_ = SfgGenerator::Proto::NoiseGenerator;

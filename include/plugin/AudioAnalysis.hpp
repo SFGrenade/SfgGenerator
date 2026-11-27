@@ -21,7 +21,7 @@
 #include <cstdint>
 #include <string>
 
-class AudioAnalysis : BasePlugin {
+class AudioAnalysis : public BasePlugin {
   using _base_ = BasePlugin;
   using _base_::_base_;
   using _pb_ = SfgGenerator::Proto::AudioAnalysis;

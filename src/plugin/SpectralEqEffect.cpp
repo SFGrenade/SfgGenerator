@@ -52,15 +52,15 @@ bool SpectralEqEffect::activate( double sample_rate, uint32_t min_frames_count, 
   PLUGIN_LOG_TRACE( host_, host_log_, "[{:s}] [{:p}] enter( sample_rate={:f}, min_frames_count={:d}, max_frames_count={:d} )", __FUNCTION__, static_cast< void* >( this ), sample_rate, min_frames_count, max_frames_count );
   bool ret = _base_::activate( sample_rate, min_frames_count, max_frames_count );
 
-  size_t targetFftSize = size_t( sample_rate_ * 0.1 );
+  size_t targetFftSize = size_t( sample_rate_ / 25.0 );
   // todo: usually not advised, but it works
-  fftInputSize_ = targetFftSize;
-  // fftInputSize_ = 1;
-  // while( fftInputSize_ < targetFftSize ) {
-  //   fftInputSize_ = fftInputSize_ << 1;
-  // }
-  fftHopSize_ = fftInputSize_ / 4;
+  // fftInputSize_ = targetFftSize;
+  fftInputSize_ = 1;
+  while( fftInputSize_ < targetFftSize ) {
+    fftInputSize_ = fftInputSize_ << 1;
+  }
   fftOutputSize_ = fftInputSize_ / 2 + 1;
+  fftHopSize_ = fftInputSize_ / 4;
 
   mainInputLeft_.samples_.set_capacity( fftInputSize_ );
   mainInputLeft_.samples_.resize( fftInputSize_, 0.0f );
@@ -107,19 +107,14 @@ bool SpectralEqEffect::activate( double sample_rate, uint32_t min_frames_count, 
   mainOutputRight_.fftInput_.reset( reinterpret_cast< std::complex< float >* >( fftwf_alloc_complex( fftOutputSize_ ) ) );
   mainOutputRight_.fftOutput_.reset( reinterpret_cast< float* >( fftwf_alloc_real( fftInputSize_ ) ) );
 
-  mainInputLeft_.fftPlan_.reset( fftwf_plan_dft_r2c_1d( fftInputSize_, mainInputLeft_.fftInput_.get(), reinterpret_cast< fftwf_complex* >( mainInputLeft_.fftOutput_.get() ), FFTW_ESTIMATE | FFTW_PRESERVE_INPUT ) );
-  mainInputRight_.fftPlan_.reset( fftwf_plan_dft_r2c_1d( fftInputSize_, mainInputRight_.fftInput_.get(), reinterpret_cast< fftwf_complex* >( mainInputRight_.fftOutput_.get() ), FFTW_ESTIMATE | FFTW_PRESERVE_INPUT ) );
-  sideInputLeft_.fftPlan_.reset( fftwf_plan_dft_r2c_1d( fftInputSize_, sideInputLeft_.fftInput_.get(), reinterpret_cast< fftwf_complex* >( sideInputLeft_.fftOutput_.get() ), FFTW_ESTIMATE | FFTW_PRESERVE_INPUT ) );
-  sideInputRight_.fftPlan_.reset( fftwf_plan_dft_r2c_1d( fftInputSize_, sideInputRight_.fftInput_.get(), reinterpret_cast< fftwf_complex* >( sideInputRight_.fftOutput_.get() ), FFTW_ESTIMATE | FFTW_PRESERVE_INPUT ) );
-  mainOutputLeft_.fftPlan_.reset( fftwf_plan_dft_c2r_1d( fftOutputSize_, reinterpret_cast< fftwf_complex* >( mainOutputLeft_.fftInput_.get() ), mainOutputLeft_.fftOutput_.get(), FFTW_ESTIMATE | FFTW_PRESERVE_INPUT ) );
-  mainOutputRight_.fftPlan_.reset( fftwf_plan_dft_c2r_1d( fftOutputSize_, reinterpret_cast< fftwf_complex* >( mainOutputRight_.fftInput_.get() ), mainOutputRight_.fftOutput_.get(), FFTW_ESTIMATE | FFTW_PRESERVE_INPUT ) );
-
-  fftLeftOverlapAccumulator_.resize( fftInputSize_, 0.0f );
-  fftRightOverlapAccumulator_.resize( fftInputSize_, 0.0f );
+  mainInputLeft_.fftPlan_.reset( fftwf_plan_dft_r2c_1d( fftInputSize_, mainInputLeft_.fftInput_.get(), reinterpret_cast< fftwf_complex* >( mainInputLeft_.fftOutput_.get() ), FFTW_MEASURE ) );
+  mainInputRight_.fftPlan_.reset( fftwf_plan_dft_r2c_1d( fftInputSize_, mainInputRight_.fftInput_.get(), reinterpret_cast< fftwf_complex* >( mainInputRight_.fftOutput_.get() ), FFTW_MEASURE ) );
+  sideInputLeft_.fftPlan_.reset( fftwf_plan_dft_r2c_1d( fftInputSize_, sideInputLeft_.fftInput_.get(), reinterpret_cast< fftwf_complex* >( sideInputLeft_.fftOutput_.get() ), FFTW_MEASURE ) );
+  sideInputRight_.fftPlan_.reset( fftwf_plan_dft_r2c_1d( fftInputSize_, sideInputRight_.fftInput_.get(), reinterpret_cast< fftwf_complex* >( sideInputRight_.fftOutput_.get() ), FFTW_MEASURE ) );
+  mainOutputLeft_.fftPlan_.reset( fftwf_plan_dft_c2r_1d( fftOutputSize_, reinterpret_cast< fftwf_complex* >( mainOutputLeft_.fftInput_.get() ), mainOutputLeft_.fftOutput_.get(), FFTW_MEASURE ) );
+  mainOutputRight_.fftPlan_.reset( fftwf_plan_dft_c2r_1d( fftOutputSize_, reinterpret_cast< fftwf_complex* >( mainOutputRight_.fftInput_.get() ), mainOutputRight_.fftOutput_.get(), FFTW_MEASURE ) );
 
   pushedSamples_ = 0;
-  readBase_ = 0;
-  writeBase_ = 0;
 
   ret = ret && true;
   return ret;
@@ -145,6 +140,11 @@ void SpectralEqEffect::reset( void ) {
   state_.set_gui_width( 300 );
   state_.set_gui_height( 200 );
   // state_.set_time_window( 0.1 );
+
+  // Clear output buffers to prevent lingering sound
+  std::fill( mainOutputLeft_.samples_.begin(), mainOutputLeft_.samples_.end(), 0.0f );
+  std::fill( mainOutputRight_.samples_.begin(), mainOutputRight_.samples_.end(), 0.0f );
+  pushedSamples_ = 0;
 }
 
 void SpectralEqEffect::process_event( clap_event_header_t const* hdr, clap_output_events_t const* /*out_events*/ ) {
@@ -316,58 +316,75 @@ clap_process_status SpectralEqEffect::process( clap_process_t const* process ) {
         pushedSamples_++;
 
         if( pushedSamples_ >= fftHopSize_ ) {
-          // calc fft
-
+          // Copy samples to FFT input buffers (apply window)
           for( size_t fftI = 0; fftI < fftInputSize_; fftI++ ) {
             mainInputLeft_.fftInput_[fftI] = mainInputLeft_.samples_[fftI] * mainInputLeft_.fftWindow_[fftI];
             mainInputRight_.fftInput_[fftI] = mainInputRight_.samples_[fftI] * mainInputRight_.fftWindow_[fftI];
             sideInputLeft_.fftInput_[fftI] = sideInputLeft_.samples_[fftI] * sideInputLeft_.fftWindow_[fftI];
             sideInputRight_.fftInput_[fftI] = sideInputRight_.samples_[fftI] * sideInputRight_.fftWindow_[fftI];
           }
+          // Reset FFT output buffers
           for( size_t fftI = 0; fftI < fftOutputSize_; fftI++ ) {
             mainInputLeft_.fftOutput_[fftI] = {};
             mainInputRight_.fftOutput_[fftI] = {};
             sideInputLeft_.fftOutput_[fftI] = {};
             sideInputRight_.fftOutput_[fftI] = {};
           }
+          // Execute FFT for main and side inputs
           fftwf_execute( mainInputLeft_.fftPlan_.get() );
           fftwf_execute( mainInputRight_.fftPlan_.get() );
           fftwf_execute( sideInputLeft_.fftPlan_.get() );
           fftwf_execute( sideInputRight_.fftPlan_.get() );
+          // Spectral subtraction: outFFT = polar(max(0, |mainFFT| - |sideFFT|), arg(mainFFT))
           for( size_t fftI = 0; fftI < fftOutputSize_; fftI++ ) {
-            mainOutputLeft_.fftInput_[fftI] = std::polar( std::abs( mainInputLeft_.fftOutput_[fftI] ) - std::abs( sideInputLeft_.fftOutput_[fftI] ), std::arg( mainInputLeft_.fftOutput_[fftI] ) );
-            mainOutputRight_.fftInput_[fftI] = std::polar( std::abs( mainInputRight_.fftOutput_[fftI] ) - std::abs( sideInputRight_.fftOutput_[fftI] ), std::arg( mainInputRight_.fftOutput_[fftI] ) );
+            // Left channel
+            std::complex< float > mainLeft = mainInputLeft_.fftOutput_[fftI];
+            std::complex< float > sideLeft = sideInputLeft_.fftOutput_[fftI];
+            float mainMagLeft = std::abs( mainLeft );
+            float sideMagLeft = std::abs( sideLeft );
+            float outMagLeft = std::max( 0.0f, mainMagLeft - sideMagLeft );
+            float outPhaseLeft = std::arg( mainLeft );
+            mainOutputLeft_.fftInput_[fftI] = std::polar( outMagLeft, outPhaseLeft );
+
+            // Right channel
+            std::complex< float > mainRight = mainInputRight_.fftOutput_[fftI];
+            std::complex< float > sideRight = sideInputRight_.fftOutput_[fftI];
+            float mainMagRight = std::abs( mainRight );
+            float sideMagRight = std::abs( sideRight );
+            float outMagRight = std::max( 0.0f, mainMagRight - sideMagRight );
+            float outPhaseRight = std::arg( mainRight );
+            mainOutputRight_.fftInput_[fftI] = std::polar( outMagRight, outPhaseRight );
           }
+          // Reset IFFT output buffers
           for( size_t fftI = 0; fftI < fftInputSize_; fftI++ ) {
             mainOutputLeft_.fftOutput_[fftI] = 0.0f;
             mainOutputRight_.fftOutput_[fftI] = 0.0f;
           }
+          // Execute IFFT
           fftwf_execute( mainOutputLeft_.fftPlan_.get() );
           fftwf_execute( mainOutputRight_.fftPlan_.get() );
 
-          constexpr double const COLA_SUM = 1.5;
-          readBase_ = writeBase_;
-          for( size_t fftI = 0; fftI < fftInputSize_; fftI++ ) {
-            fftLeftOverlapAccumulator_[( writeBase_ + fftI ) % fftInputSize_] += mainOutputLeft_.fftOutput_[fftI] * mainOutputLeft_.fftWindow_[fftI] * ( 1.0 / COLA_SUM );
-            fftRightOverlapAccumulator_[( writeBase_ + fftI ) % fftInputSize_] += mainOutputRight_.fftOutput_[fftI] * mainOutputRight_.fftWindow_[fftI] * ( 1.0 / COLA_SUM );
+          // Overlap-add: accumulate IFFT results into output buffer
+          const float norm = 1.0f / float( fftInputSize_ );
+          for( size_t j = 0; j < fftInputSize_; ++j ) {
+            mainOutputLeft_.samples_[j] += norm * mainOutputLeft_.fftOutput_[j];
+            mainOutputRight_.samples_[j] += norm * mainOutputRight_.fftOutput_[j];
           }
-          writeBase_ = ( writeBase_ + fftHopSize_ ) % fftInputSize_;
 
           pushedSamples_ = 0;
         }
-
         // write from fft output
-        size_t outIndex = ( readBase_ + writtenSamples_ ) % fftInputSize_;
         if( process->audio_outputs[0].data32 ) {
-          process->audio_outputs[0].data32[0][i] = fftLeftOverlapAccumulator_[outIndex];
-          process->audio_outputs[0].data32[1][i] = fftRightOverlapAccumulator_[outIndex];
+          process->audio_outputs[0].data32[0][i] = mainOutputLeft_.samples_.front();
+          process->audio_outputs[0].data32[1][i] = mainOutputRight_.samples_.front();
         } else if( process->audio_outputs[0].data64 ) {
-          process->audio_outputs[0].data64[0][i] = fftLeftOverlapAccumulator_[outIndex];
-          process->audio_outputs[0].data64[1][i] = fftRightOverlapAccumulator_[outIndex];
+          process->audio_outputs[0].data64[0][i] = mainOutputLeft_.samples_.front();
+          process->audio_outputs[0].data64[1][i] = mainOutputRight_.samples_.front();
         }
-        fftLeftOverlapAccumulator_[outIndex] = 0;
-        fftRightOverlapAccumulator_[outIndex] = 0;
-        writtenSamples_++;
+        mainOutputLeft_.samples_.front() = 0.0f;
+        mainOutputRight_.samples_.front() = 0.0f;
+        mainOutputLeft_.samples_.rotate( mainOutputLeft_.samples_.cbegin() + 1 );
+        mainOutputRight_.samples_.rotate( mainOutputRight_.samples_.cbegin() + 1 );
       } else {
         if( process->audio_outputs[0].data32 ) {
           process->audio_outputs[0].data32[0][i] = 0.0f;
@@ -559,6 +576,10 @@ bool SpectralEqEffect::gui_hide( void ) {
   return true;
 }
 
+uint32_t SpectralEqEffect::latency_get( void ) {
+  return fftOutputSize_;
+}
+
 // uint32_t SpectralEqEffect::params_count( void ) {
 //   PLUGIN_LOG_TRACE( host_, host_log_, "[{:s}] [{:p}] params_count()", __FUNCTION__, static_cast< void* >( this ) );
 //   // adjust according to SpectralEqEffect.proto
@@ -703,6 +724,10 @@ bool SpectralEqEffect::supports_audio_ports() const {
 }
 
 bool SpectralEqEffect::supports_gui() const {
+  return true;
+}
+
+bool SpectralEqEffect::supports_latency() const {
   return true;
 }
 
