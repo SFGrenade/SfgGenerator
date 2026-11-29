@@ -33,20 +33,15 @@
 #include <Windows.h>
 #endif
 
-inline std::vector< char > ALLOWED_CHARACTERS{ 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U',
-                                               'V', 'W', 'X', 'Y', 'Z', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p',
-                                               'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '_' };
+inline std::vector< char > ALLOWED_CHARACTERS{ 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '_' };
 
 std::string StandardFolders::ResolveEmbeddedEnvVarsSinglePass( std::string const& source ) {
   std::string ret = source;
 
 #if defined( SFG_GEN_IS_LINUX ) || defined( SFG_GEN_IS_MACOS )
   // env vars are e.g. `$HOME`
-  for( auto startOfVarNameIter = ret.begin();
-       ( startOfVarNameIter = std::find_if( ret.begin(), ret.end(), []( char c ) { return c == '$'; } ) ) != ret.end(); ) {
-    auto endOfVarNameIter = std::find_if( startOfVarNameIter + 1, ret.end(), []( char c ) {
-      return std::find_if( ALLOWED_CHARACTERS.begin(), ALLOWED_CHARACTERS.end(), [c]( char a ) { return a == c; } ) == ALLOWED_CHARACTERS.end();
-    } );
+  for( auto startOfVarNameIter = ret.begin(); ( startOfVarNameIter = std::find_if( ret.begin(), ret.end(), []( char c ) { return c == '$'; } ) ) != ret.end(); ) {
+    auto endOfVarNameIter = std::find_if( startOfVarNameIter + 1, ret.end(), []( char c ) { return std::find_if( ALLOWED_CHARACTERS.begin(), ALLOWED_CHARACTERS.end(), [c]( char a ) { return a == c; } ) == ALLOWED_CHARACTERS.end(); } );
     std::string varName = std::string( startOfVarNameIter + 1, endOfVarNameIter );
     std::string envValue;
     char* rawEnvValue = std::getenv( varName.c_str() );
@@ -58,11 +53,8 @@ std::string StandardFolders::ResolveEmbeddedEnvVarsSinglePass( std::string const
   }
 #elif defined( SFG_GEN_IS_WINDOWS )
   // env vars are e.g. `%USERPROFILE%`
-  for( auto startOfVarNameIter = ret.begin();
-       ( startOfVarNameIter = std::find_if( ret.begin(), ret.end(), []( char c ) { return c == '%'; } ) ) != ret.end(); ) {
-    auto endOfVarNameIter = std::find_if( startOfVarNameIter + 1, ret.end(), []( char c ) {
-      return std::find_if( ALLOWED_CHARACTERS.begin(), ALLOWED_CHARACTERS.end(), [c]( char a ) { return a == c; } ) == ALLOWED_CHARACTERS.end();
-    } );
+  for( auto startOfVarNameIter = ret.begin(); ( startOfVarNameIter = std::find_if( ret.begin(), ret.end(), []( char c ) { return c == '%'; } ) ) != ret.end(); ) {
+    auto endOfVarNameIter = std::find_if( startOfVarNameIter + 1, ret.end(), []( char c ) { return std::find_if( ALLOWED_CHARACTERS.begin(), ALLOWED_CHARACTERS.end(), [c]( char a ) { return a == c; } ) == ALLOWED_CHARACTERS.end(); } );
     std::string varName = std::string( startOfVarNameIter + 1, endOfVarNameIter );
     std::string envValue;
     char* rawEnvValue = std::getenv( varName.c_str() );
@@ -74,8 +66,8 @@ std::string StandardFolders::ResolveEmbeddedEnvVarsSinglePass( std::string const
     startOfVarNameIter = endOfVarNameIter + 1;
   }
 #else
-  return ret;
 #endif
+  return ret;
 }
 
 std::string StandardFolders::ResolveEmbeddedEnvVars( std::string const& source ) {
