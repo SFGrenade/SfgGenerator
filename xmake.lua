@@ -50,7 +50,7 @@ end
 
 add_requireconfs( "*", "**", "*.**", "**.*", "**.**", { system = false } )
 --add_requireconfs( "*", "**", "*.**", "**.*", "**.**", { configs = { shared = get_config( "kind" ) == "shared" } } )
-add_requireconfs( "*", { configs = { shared = false } } )
+add_requireconfs( "*", { configs = { shared = false }, debug = is_mode( "debug" ) } )
 
 add_requires( "boost" )
 add_requires( "fmt" )
