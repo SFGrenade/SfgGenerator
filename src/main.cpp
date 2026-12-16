@@ -22,6 +22,8 @@ using LoadedDllHandle = HMODULE;
 using LoadedDllHandle = void*;
 #endif
 
+namespace {
+
 using ClapEntryInitFunc = bool (*)( char const* plugin_path );
 using ClapEntryDeinitFunc = void (*)( void );
 using ClapEntryGetFactoryFunc = void const* (*)( char const* factory_id );
@@ -100,6 +102,8 @@ void const* entry_get_factory_guard( char const* factory_id ) {
   if( ( G_ENTRY_INIT_COUNTER <= 0 ) || !entry_get_factory )
     return nullptr;
   return entry_get_factory( factory_id );
+}
+
 }
 
 #if __cplusplus

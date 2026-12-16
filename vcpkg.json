@@ -1,0 +1,19 @@
+{
+  "dependencies": [
+    "boost",
+    "clap-cleveraudio",
+    "fftw3",
+    "fmt",
+    "hedley",
+    "iir1",
+    {
+      "name": "protobuf",
+      "features": [
+        "libprotoc"
+      ]
+    },
+    "sdl3",
+    "sdl3-ttf",
+    "spdlog"
+  ]
+}

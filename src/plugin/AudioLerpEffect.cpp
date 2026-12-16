@@ -324,17 +324,17 @@ bool AudioLerpEffect::audio_ports_get( uint32_t index, bool is_input, clap_audio
   return true;
 }
 
-bool AudioLerpEffect::gui_is_api_supported( std::string const& api, bool is_floating ) {
+bool AudioLerpEffect::gui_is_api_supported( char const* api, bool is_floating ) {
   bool ret = _base_::gui_is_api_supported( api, is_floating );
   return ret || true;
 }
 
-bool AudioLerpEffect::gui_get_preferred_api( std::string& out_api, bool* out_is_floating ) {
+bool AudioLerpEffect::gui_get_preferred_api( char const** out_api, bool* out_is_floating ) {
   bool ret = _base_::gui_get_preferred_api( out_api, out_is_floating );
   return ret && false;
 }
 
-bool AudioLerpEffect::gui_create( std::string const& api, bool is_floating ) {
+bool AudioLerpEffect::gui_create( char const* api, bool is_floating ) {
   PLUGIN_LOG_TRACE( host_, host_log_, "[{:s}] [{:p}] init SDL", __FUNCTION__, static_cast< void* >( this ) );
   if( !SDL_InitSubSystem( SDL_INIT_VIDEO ) ) {
     PLUGIN_LOG_ERROR( host_, host_log_, "[{:s}] [{:p}] error initializing SDL: {:s}", __FUNCTION__, static_cast< void* >( this ), SDL_GetError() );
@@ -510,8 +510,8 @@ bool AudioLerpEffect::gui_set_transient( clap_window_t const* window ) {
   return true;
 }
 
-void AudioLerpEffect::gui_suggest_title( std::string const& title ) {
-  WRAP_SDL_CALL_INST( SDL_SetWindowTitle, guiWindow_.get(), title.c_str() );
+void AudioLerpEffect::gui_suggest_title( char const* title ) {
+  WRAP_SDL_CALL_INST( SDL_SetWindowTitle, guiWindow_.get(), title );
 }
 
 bool AudioLerpEffect::gui_show( void ) {
@@ -596,7 +596,7 @@ bool AudioLerpEffect::params_value_to_text( clap_id param_id, double value, char
   return false;
 }
 
-bool AudioLerpEffect::params_text_to_value( clap_id param_id, std::string const& param_value_text, double* out_value ) {
+bool AudioLerpEffect::params_text_to_value( clap_id param_id, char const* param_value_text, double* out_value ) {
   PLUGIN_LOG_TRACE( host_,
                  host_log_,
                  "[{:s}] [{:p}] enter( param_id={:d}, param_value_text={:?}, out_value={:p} )",
@@ -607,7 +607,7 @@ bool AudioLerpEffect::params_text_to_value( clap_id param_id, std::string const&
                  static_cast< void* >( out_value ) );
   if( !out_value )
     return false;
-  std::function< bool( std::string const&, double* ) > text_to_double = []( std::string const& param_value_text, double* out_value ) {
+  std::function< bool( char const*, double* ) > text_to_double = []( char const* param_value_text, double* out_value ) {
     try {
       ( *out_value ) = std::stod( param_value_text );
       if( ( *out_value ) > 1.0 ) {

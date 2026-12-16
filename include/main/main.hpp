@@ -4,7 +4,7 @@
 #include "libraryExtensions/_clap.hpp"
 
 // Other lib includes
-#include <hedley/hedley.h>
+#include <hedley.h>
 
 // C++ std includes
 #include <cstdint>

@@ -9,27 +9,27 @@
 #include <cstdint>
 #include <string>
 
-#define PLUGIN_LOG_TRACE( host, logger, fmt_string, ... )                                         \
+#define PLUGIN_LOG_TRACE( host, logger, fmt_string, ... )                                      \
   if( logger ) {                                                                               \
     ( logger )->log( host, CLAP_LOG_DEBUG, fmt::format( fmt_string, ##__VA_ARGS__ ).c_str() ); \
   }
-#define PLUGIN_LOG_DEBUG( host, logger, fmt_string, ... )                                         \
+#define PLUGIN_LOG_DEBUG( host, logger, fmt_string, ... )                                      \
   if( logger ) {                                                                               \
     ( logger )->log( host, CLAP_LOG_DEBUG, fmt::format( fmt_string, ##__VA_ARGS__ ).c_str() ); \
   }
-#define PLUGIN_LOG_INFO( host, logger, fmt_string, ... )                                         \
+#define PLUGIN_LOG_INFO( host, logger, fmt_string, ... )                                      \
   if( logger ) {                                                                              \
     ( logger )->log( host, CLAP_LOG_INFO, fmt::format( fmt_string, ##__VA_ARGS__ ).c_str() ); \
   }
-#define PLUGIN_LOG_WARN( host, logger, fmt_string, ... )                                            \
+#define PLUGIN_LOG_WARN( host, logger, fmt_string, ... )                                         \
   if( logger ) {                                                                                 \
     ( logger )->log( host, CLAP_LOG_WARNING, fmt::format( fmt_string, ##__VA_ARGS__ ).c_str() ); \
   }
-#define PLUGIN_LOG_ERROR( host, logger, fmt_string, ... )                                         \
+#define PLUGIN_LOG_ERROR( host, logger, fmt_string, ... )                                      \
   if( logger ) {                                                                               \
     ( logger )->log( host, CLAP_LOG_ERROR, fmt::format( fmt_string, ##__VA_ARGS__ ).c_str() ); \
   }
-#define PLUGIN_LOG_CRITICAL( host, logger, fmt_string, ... )                                      \
+#define PLUGIN_LOG_CRITICAL( host, logger, fmt_string, ... )                                   \
   if( logger ) {                                                                               \
     ( logger )->log( host, CLAP_LOG_FATAL, fmt::format( fmt_string, ##__VA_ARGS__ ).c_str() ); \
   }
@@ -49,28 +49,28 @@
 // #define PLUGIN_LOG_CRITICAL( host, logger, fmt_string, ... ) std::cout << "[CRITICAL] " << fmt::format( fmt_string, ##__VA_ARGS__ ) << std::endl;
 
 #define PLUGIN_LOG_TRACE( host, logger, fmt_string, ... ) \
-  if( logger_ ) {                                      \
-    logger_->trace( fmt_string, ##__VA_ARGS__ );       \
+  if( logger_ ) {                                         \
+    logger_->trace( fmt_string, ##__VA_ARGS__ );          \
   }
 #define PLUGIN_LOG_DEBUG( host, logger, fmt_string, ... ) \
-  if( logger_ ) {                                      \
-    logger_->debug( fmt_string, ##__VA_ARGS__ );       \
+  if( logger_ ) {                                         \
+    logger_->debug( fmt_string, ##__VA_ARGS__ );          \
   }
 #define PLUGIN_LOG_INFO( host, logger, fmt_string, ... ) \
-  if( logger_ ) {                                     \
-    logger_->info( fmt_string, ##__VA_ARGS__ );       \
+  if( logger_ ) {                                        \
+    logger_->info( fmt_string, ##__VA_ARGS__ );          \
   }
 #define PLUGIN_LOG_WARN( host, logger, fmt_string, ... ) \
-  if( logger_ ) {                                     \
-    logger_->warn( fmt_string, ##__VA_ARGS__ );       \
+  if( logger_ ) {                                        \
+    logger_->warn( fmt_string, ##__VA_ARGS__ );          \
   }
 #define PLUGIN_LOG_ERROR( host, logger, fmt_string, ... ) \
-  if( logger_ ) {                                      \
-    logger_->error( fmt_string, ##__VA_ARGS__ );       \
+  if( logger_ ) {                                         \
+    logger_->error( fmt_string, ##__VA_ARGS__ );          \
   }
 #define PLUGIN_LOG_CRITICAL( host, logger, fmt_string, ... ) \
-  if( logger_ ) {                                         \
-    logger_->critical( fmt_string, ##__VA_ARGS__ );       \
+  if( logger_ ) {                                            \
+    logger_->critical( fmt_string, ##__VA_ARGS__ );          \
   }
 
 class BasePlugin {
@@ -112,9 +112,9 @@ class BasePlugin {
   virtual bool configurable_audio_ports_apply_configuration( clap_audio_port_configuration_request const* requests, uint32_t request_count );
   virtual bool context_menu_populate( clap_context_menu_target_t const* target, clap_context_menu_builder_t const* builder );
   virtual bool context_menu_perform( clap_context_menu_target_t const* target, clap_id action_id );
-  virtual bool gui_is_api_supported( std::string const& api, bool is_floating );
-  virtual bool gui_get_preferred_api( std::string& out_api, bool* out_is_floating );
-  virtual bool gui_create( std::string const& api, bool is_floating );
+  virtual bool gui_is_api_supported( char const* api, bool is_floating );
+  virtual bool gui_get_preferred_api( char const** out_api, bool* out_is_floating );
+  virtual bool gui_create( char const* api, bool is_floating );
   virtual void gui_destroy( void );
   virtual bool gui_set_scale( double scale );
   virtual bool gui_get_size( uint32_t* out_width, uint32_t* out_height );
@@ -124,7 +124,7 @@ class BasePlugin {
   virtual bool gui_set_size( uint32_t width, uint32_t height );
   virtual bool gui_set_parent( clap_window_t const* window );
   virtual bool gui_set_transient( clap_window_t const* window );
-  virtual void gui_suggest_title( std::string const& title );
+  virtual void gui_suggest_title( char const* title );
   virtual bool gui_show( void );
   virtual bool gui_hide( void );
   virtual uint32_t latency_get( void );
@@ -132,20 +132,16 @@ class BasePlugin {
   virtual bool note_name_get( uint32_t index, clap_note_name_t* out_note_name );
   virtual uint32_t note_ports_count( bool is_input );
   virtual bool note_ports_get( uint32_t index, bool is_input, clap_note_port_info_t* out_info );
-  virtual void param_indication_set_mapping( clap_id param_id,
-                                             bool has_mapping,
-                                             clap_color_t const* color,
-                                             std::string const& label,
-                                             std::string const& description );
+  virtual void param_indication_set_mapping( clap_id param_id, bool has_mapping, clap_color_t const* color, char const* label, char const* description );
   virtual void param_indication_set_automation( clap_id param_id, uint32_t automation_state, clap_color_t const* color );
   virtual uint32_t params_count( void );
   virtual bool params_get_info( uint32_t param_index, clap_param_info_t* out_param_info );
   virtual bool params_get_value( clap_id param_id, double* out_value );
   virtual bool params_value_to_text( clap_id param_id, double value, char* out_buffer, uint32_t out_buffer_capacity );
-  virtual bool params_text_to_value( clap_id param_id, std::string const& param_value_text, double* out_value );
+  virtual bool params_text_to_value( clap_id param_id, char const* param_value_text, double* out_value );
   virtual void params_flush( clap_input_events_t const* in, clap_output_events_t const* out );
   virtual void posix_fd_support_on_fd( int fd, clap_posix_fd_flags_t flags );
-  virtual bool preset_load_from_location( uint32_t location_kind, std::string const& location, std::string const& load_key );
+  virtual bool preset_load_from_location( uint32_t location_kind, char const* location, char const* load_key );
   virtual uint32_t remote_controls_count( void );
   virtual bool remote_controls_get( uint32_t page_index, clap_remote_controls_page_t* out_page );
   virtual bool render_has_hard_realtime_requirement( void );
@@ -201,86 +197,6 @@ class BasePlugin {
   static void s_reset( clap_plugin const* plugin );
   static clap_process_status s_process( clap_plugin const* plugin, clap_process_t const* process );
   static void const* s_get_extension( clap_plugin const* plugin, char const* id );
-
-  // CLAP extensions
-  private:
-  static bool s_ambisonic_is_config_supported( clap_plugin_t const* plugin, clap_ambisonic_config_t const* config );
-  static bool s_ambisonic_get_config( clap_plugin_t const* plugin, bool is_input, uint32_t port_index, clap_ambisonic_config_t* out_config );
-  static bool s_audio_ports_activation_can_activate_while_processing( clap_plugin_t const* plugin );
-  static bool s_audio_ports_activation_set_active( clap_plugin_t const* plugin, bool is_input, uint32_t port_index, bool is_active, uint32_t sample_size );
-  static uint32_t s_audio_ports_config_count( clap_plugin_t const* plugin );
-  static bool s_audio_ports_config_get( clap_plugin_t const* plugin, uint32_t index, clap_audio_ports_config_t* out_config );
-  static bool s_audio_ports_config_select( clap_plugin_t const* plugin, clap_id config_id );
-  static clap_id s_audio_ports_config_info_current_config( clap_plugin_t const* plugin );
-  static bool s_audio_ports_config_info_get( clap_plugin_t const* plugin,
-                                             clap_id config_id,
-                                             uint32_t port_index,
-                                             bool is_input,
-                                             clap_audio_port_info_t* out_info );
-  static uint32_t s_audio_ports_count( clap_plugin_t const* plugin, bool is_input );
-  static bool s_audio_ports_get( clap_plugin_t const* plugin, uint32_t index, bool is_input, clap_audio_port_info_t* out_info );
-  static bool s_configurable_audio_ports_can_apply_configuration( clap_plugin_t const* plugin,
-                                                                  clap_audio_port_configuration_request const* requests,
-                                                                  uint32_t request_count );
-  static bool s_configurable_audio_ports_apply_configuration( clap_plugin_t const* plugin,
-                                                              clap_audio_port_configuration_request const* requests,
-                                                              uint32_t request_count );
-  static bool s_context_menu_populate( clap_plugin_t const* plugin, clap_context_menu_target_t const* target, clap_context_menu_builder_t const* builder );
-  static bool s_context_menu_perform( clap_plugin_t const* plugin, clap_context_menu_target_t const* target, clap_id action_id );
-  static bool s_gui_is_api_supported( clap_plugin_t const* plugin, char const* api, bool is_floating );
-  static bool s_gui_get_preferred_api( clap_plugin_t const* plugin, char const** out_api, bool* out_is_floating );
-  static bool s_gui_create( clap_plugin_t const* plugin, char const* api, bool is_floating );
-  static void s_gui_destroy( clap_plugin_t const* plugin );
-  static bool s_gui_set_scale( clap_plugin_t const* plugin, double scale );
-  static bool s_gui_get_size( clap_plugin_t const* plugin, uint32_t* out_width, uint32_t* out_height );
-  static bool s_gui_can_resize( clap_plugin_t const* plugin );
-  static bool s_gui_get_resize_hints( clap_plugin_t const* plugin, clap_gui_resize_hints_t* out_hints );
-  static bool s_gui_adjust_size( clap_plugin_t const* plugin, uint32_t* out_width, uint32_t* out_height );
-  static bool s_gui_set_size( clap_plugin_t const* plugin, uint32_t width, uint32_t height );
-  static bool s_gui_set_parent( clap_plugin_t const* plugin, clap_window_t const* window );
-  static bool s_gui_set_transient( clap_plugin_t const* plugin, clap_window_t const* window );
-  static void s_gui_suggest_title( clap_plugin_t const* plugin, char const* title );
-  static bool s_gui_show( clap_plugin_t const* plugin );
-  static bool s_gui_hide( clap_plugin_t const* plugin );
-  static uint32_t s_latency_get( clap_plugin_t const* plugin );
-  static uint32_t s_note_name_count( clap_plugin_t const* plugin );
-  static bool s_note_name_get( clap_plugin_t const* plugin, uint32_t index, clap_note_name_t* out_note_name );
-  static uint32_t s_note_ports_count( clap_plugin_t const* plugin, bool is_input );
-  static bool s_note_ports_get( clap_plugin_t const* plugin, uint32_t index, bool is_input, clap_note_port_info_t* out_info );
-  static void s_param_indication_set_mapping( clap_plugin_t const* plugin,
-                                              clap_id param_id,
-                                              bool has_mapping,
-                                              clap_color_t const* color,
-                                              char const* label,
-                                              char const* description );
-  static void s_param_indication_set_automation( clap_plugin_t const* plugin, clap_id param_id, uint32_t automation_state, clap_color_t const* color );
-  static uint32_t s_params_count( clap_plugin_t const* plugin );
-  static bool s_params_get_info( clap_plugin_t const* plugin, uint32_t param_index, clap_param_info_t* out_param_info );
-  static bool s_params_get_value( clap_plugin_t const* plugin, clap_id param_id, double* out_value );
-  static bool s_params_value_to_text( clap_plugin_t const* plugin, clap_id param_id, double value, char* out_buffer, uint32_t out_buffer_capacity );
-  static bool s_params_text_to_value( clap_plugin_t const* plugin, clap_id param_id, char const* param_value_text, double* out_value );
-  static void s_params_flush( clap_plugin_t const* plugin, clap_input_events_t const* in, clap_output_events_t const* out );
-  static void s_posix_fd_support_on_fd( clap_plugin_t const* plugin, int fd, clap_posix_fd_flags_t flags );
-  static bool s_preset_load_from_location( clap_plugin_t const* plugin, uint32_t location_kind, char const* location, char const* load_key );
-  static uint32_t s_remote_controls_count( clap_plugin_t const* plugin );
-  static bool s_remote_controls_get( clap_plugin_t const* plugin, uint32_t page_index, clap_remote_controls_page_t* out_page );
-  static bool s_render_has_hard_realtime_requirement( clap_plugin_t const* plugin );
-  static bool s_render_set( clap_plugin_t const* plugin, clap_plugin_render_mode mode );
-  static bool s_state_context_save( clap_plugin_t const* plugin, clap_ostream_t const* stream, uint32_t context_type );
-  static bool s_state_context_load( clap_plugin_t const* plugin, clap_istream_t const* stream, uint32_t context_type );
-  static bool s_state_save( clap_plugin_t const* plugin, clap_ostream_t const* stream );
-  static bool s_state_load( clap_plugin_t const* plugin, clap_istream_t const* stream );
-  static bool s_surround_is_channel_mask_supported( clap_plugin_t const* plugin, uint64_t channel_mask );
-  static uint32_t s_surround_get_channel_map( clap_plugin_t const* plugin,
-                                              bool is_input,
-                                              uint32_t port_index,
-                                              uint8_t* out_channel_map,
-                                              uint32_t channel_map_capacity );
-  static uint32_t s_tail_get( clap_plugin_t const* plugin );
-  static void s_thread_pool_exec( clap_plugin_t const* plugin, uint32_t task_index );
-  static void s_timer_support_on_timer( clap_plugin_t const* plugin, clap_id timer_id );
-  static void s_track_info_changed( clap_plugin_t const* plugin );
-  static bool s_voice_info_get( clap_plugin_t const* plugin, clap_voice_info_t* out_info );
 
   private:
   void const* get_extension( std::string const& id ) const;

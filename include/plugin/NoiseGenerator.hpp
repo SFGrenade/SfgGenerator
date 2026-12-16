@@ -61,9 +61,9 @@ class NoiseGenerator : public BasePlugin {
   public:
   uint32_t audio_ports_count( bool is_input ) override;
   bool audio_ports_get( uint32_t index, bool is_input, clap_audio_port_info_t* out_info ) override;
-  bool gui_is_api_supported( std::string const& api, bool is_floating ) override;
-  bool gui_get_preferred_api( std::string& out_api, bool* out_is_floating ) override;
-  bool gui_create( std::string const& api, bool is_floating ) override;
+  bool gui_is_api_supported( char const* api, bool is_floating ) override;
+  bool gui_get_preferred_api( char const** out_api, bool* out_is_floating ) override;
+  bool gui_create( char const* api, bool is_floating ) override;
   void gui_destroy( void ) override;
   bool gui_set_scale( double scale ) override;
   bool gui_get_size( uint32_t* out_width, uint32_t* out_height ) override;
@@ -73,7 +73,7 @@ class NoiseGenerator : public BasePlugin {
   bool gui_set_size( uint32_t width, uint32_t height ) override;
   bool gui_set_parent( clap_window_t const* window ) override;
   bool gui_set_transient( clap_window_t const* window ) override;
-  void gui_suggest_title( std::string const& title ) override;
+  void gui_suggest_title( char const* title ) override;
   bool gui_show( void ) override;
   bool gui_hide( void ) override;
   uint32_t note_ports_count( bool is_input ) override;
@@ -82,7 +82,7 @@ class NoiseGenerator : public BasePlugin {
   bool params_get_info( uint32_t param_index, clap_param_info_t* out_param_info ) override;
   bool params_get_value( clap_id param_id, double* out_value ) override;
   bool params_value_to_text( clap_id param_id, double value, char* out_buffer, uint32_t out_buffer_capacity ) override;
-  bool params_text_to_value( clap_id param_id, std::string const& param_value_text, double* out_value ) override;
+  bool params_text_to_value( clap_id param_id, char const* param_value_text, double* out_value ) override;
   void params_flush( clap_input_events_t const* in, clap_output_events_t const* out ) override;
   bool state_save( clap_ostream_t const* stream ) override;
   bool state_load( clap_istream_t const* stream ) override;
