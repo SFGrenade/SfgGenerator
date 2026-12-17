@@ -3,93 +3,21 @@
 
 #pragma region Trampoline Functions
 
-template < typename Ret, Ret ( BasePlugin::*func )( void ) >
-Ret trampolineStaticFunc( clap_plugin_t const* plugin ) {
-  BasePlugin* plug = static_cast< BasePlugin* >( plugin->plugin_data );
-  if( !plug )
-    return Ret{};
-  return ( plug->*func )();
-}
+template <auto F>
+struct Trampoline;
 
-template < typename Ret, typename Arg1, Ret ( BasePlugin::*func )( Arg1 ) >
-Ret trampolineStaticFunc( clap_plugin_t const* plugin, Arg1 arg1 ) {
-  BasePlugin* plug = static_cast< BasePlugin* >( plugin->plugin_data );
-  if( !plug )
-    return Ret{};
-  return ( plug->*func )( arg1 );
-}
-
-template < typename Ret, typename Arg1, typename Arg2, Ret ( BasePlugin::*func )( Arg1, Arg2 ) >
-Ret trampolineStaticFunc( clap_plugin_t const* plugin, Arg1 arg1, Arg2 arg2 ) {
-  BasePlugin* plug = static_cast< BasePlugin* >( plugin->plugin_data );
-  if( !plug )
-    return Ret{};
-  return ( plug->*func )( arg1, arg2 );
-}
-
-template < typename Ret, typename Arg1, typename Arg2, typename Arg3, Ret ( BasePlugin::*func )( Arg1, Arg2, Arg3 ) >
-Ret trampolineStaticFunc( clap_plugin_t const* plugin, Arg1 arg1, Arg2 arg2, Arg3 arg3 ) {
-  BasePlugin* plug = static_cast< BasePlugin* >( plugin->plugin_data );
-  if( !plug )
-    return Ret{};
-  return ( plug->*func )( arg1, arg2, arg3 );
-}
-
-template < typename Ret, typename Arg1, typename Arg2, typename Arg3, typename Arg4, Ret ( BasePlugin::*func )( Arg1, Arg2, Arg3, Arg4 ) >
-Ret trampolineStaticFunc( clap_plugin_t const* plugin, Arg1 arg1, Arg2 arg2, Arg3 arg3, Arg4 arg4 ) {
-  BasePlugin* plug = static_cast< BasePlugin* >( plugin->plugin_data );
-  if( !plug )
-    return Ret{};
-  return ( plug->*func )( arg1, arg2, arg3, arg4 );
-}
-
-template < typename Ret, typename Arg1, typename Arg2, typename Arg3, typename Arg4, typename Arg5, Ret ( BasePlugin::*func )( Arg1, Arg2, Arg3, Arg4, Arg5 ) >
-Ret trampolineStaticFunc( clap_plugin_t const* plugin, Arg1 arg1, Arg2 arg2, Arg3 arg3, Arg4 arg4, Arg5 arg5 ) {
-  BasePlugin* plug = static_cast< BasePlugin* >( plugin->plugin_data );
-  if( !plug )
-    return Ret{};
-  return ( plug->*func )( arg1, arg2, arg3, arg4, arg5 );
-}
-
-template < typename Ret, typename Arg1, typename Arg2, typename Arg3, typename Arg4, typename Arg5, typename Arg6, Ret ( BasePlugin::*func )( Arg1, Arg2, Arg3, Arg4, Arg5, Arg6 ) >
-Ret trampolineStaticFunc( clap_plugin_t const* plugin, Arg1 arg1, Arg2 arg2, Arg3 arg3, Arg4 arg4, Arg5 arg5, Arg6 arg6 ) {
-  BasePlugin* plug = static_cast< BasePlugin* >( plugin->plugin_data );
-  if( !plug )
-    return Ret{};
-  return ( plug->*func )( arg1, arg2, arg3, arg4, arg5, arg6 );
-}
-
-template < typename Ret, typename Arg1, typename Arg2, typename Arg3, typename Arg4, typename Arg5, typename Arg6, typename Arg7, Ret ( BasePlugin::*func )( Arg1, Arg2, Arg3, Arg4, Arg5, Arg6, Arg7 ) >
-Ret trampolineStaticFunc( clap_plugin_t const* plugin, Arg1 arg1, Arg2 arg2, Arg3 arg3, Arg4 arg4, Arg5 arg5, Arg6 arg6, Arg7 arg7 ) {
-  BasePlugin* plug = static_cast< BasePlugin* >( plugin->plugin_data );
-  if( !plug )
-    return Ret{};
-  return ( plug->*func )( arg1, arg2, arg3, arg4, arg5, arg6, arg7 );
-}
-
-template < typename Ret, typename Arg1, typename Arg2, typename Arg3, typename Arg4, typename Arg5, typename Arg6, typename Arg7, typename Arg8, Ret ( BasePlugin::*func )( Arg1, Arg2, Arg3, Arg4, Arg5, Arg6, Arg7, Arg8 ) >
-Ret trampolineStaticFunc( clap_plugin_t const* plugin, Arg1 arg1, Arg2 arg2, Arg3 arg3, Arg4 arg4, Arg5 arg5, Arg6 arg6, Arg7 arg7, Arg8 arg8 ) {
-  BasePlugin* plug = static_cast< BasePlugin* >( plugin->plugin_data );
-  if( !plug )
-    return Ret{};
-  return ( plug->*func )( arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 );
-}
-
-template < typename Ret, typename Arg1, typename Arg2, typename Arg3, typename Arg4, typename Arg5, typename Arg6, typename Arg7, typename Arg8, typename Arg9, Ret ( BasePlugin::*func )( Arg1, Arg2, Arg3, Arg4, Arg5, Arg6, Arg7, Arg8, Arg9 ) >
-Ret trampolineStaticFunc( clap_plugin_t const* plugin, Arg1 arg1, Arg2 arg2, Arg3 arg3, Arg4 arg4, Arg5 arg5, Arg6 arg6, Arg7 arg7, Arg8 arg8, Arg9 arg9 ) {
-  BasePlugin* plug = static_cast< BasePlugin* >( plugin->plugin_data );
-  if( !plug )
-    return Ret{};
-  return ( plug->*func )( arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9 );
-}
-
-template < typename Ret, typename Arg1, typename Arg2, typename Arg3, typename Arg4, typename Arg5, typename Arg6, typename Arg7, typename Arg8, typename Arg9, typename Arg10, Ret ( BasePlugin::*func )( Arg1, Arg2, Arg3, Arg4, Arg5, Arg6, Arg7, Arg8, Arg9, Arg10 ) >
-Ret trampolineStaticFunc( clap_plugin_t const* plugin, Arg1 arg1, Arg2 arg2, Arg3 arg3, Arg4 arg4, Arg5 arg5, Arg6 arg6, Arg7 arg7, Arg8 arg8, Arg9 arg9, Arg10 arg10 ) {
-  BasePlugin* plug = static_cast< BasePlugin* >( plugin->plugin_data );
-  if( !plug )
-    return Ret{};
-  return ( plug->*func )( arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10 );
-}
+template <typename Ret, typename Base, typename... Args, Ret(Base::*F)(Args...)>
+struct Trampoline<F> {
+    static Ret call(clap_plugin_t const* plugin, Args... args) {
+        auto* plug = static_cast<BasePlugin*>(plugin->plugin_data);
+        if constexpr (std::is_void_v<Ret>) {
+            if (plug) (plug->*F)(args...);
+        } else {
+            if (!plug) return Ret{};
+            return (plug->*F)(args...);
+        }
+    }
+};
 
 #pragma endregion Trampoline Functions
 
@@ -98,114 +26,114 @@ Ret trampolineStaticFunc( clap_plugin_t const* plugin, Arg1 arg1, Arg2 arg2, Arg
 BasePlugin::BasePlugin() {
   PLUGIN_LOG_TRACE( host_, host_log_, "[{:s}] [{:p}] enter()", __FUNCTION__, static_cast< void* >( this ) );
   clap_ambisonic_ = clap_plugin_ambisonic_t{
-      .is_config_supported = trampolineStaticFunc< bool, clap_ambisonic_config_t const*, &BasePlugin::ambisonic_is_config_supported >,
-      .get_config = trampolineStaticFunc< bool, bool, uint32_t, clap_ambisonic_config_t*, &BasePlugin::ambisonic_get_config >,
+      .is_config_supported = Trampoline< &BasePlugin::ambisonic_is_config_supported >::call,
+      .get_config = Trampoline< &BasePlugin::ambisonic_get_config >::call,
   };
   clap_audio_ports_activation_ = clap_plugin_audio_ports_activation_t{
-      .can_activate_while_processing = trampolineStaticFunc< bool, &BasePlugin::audio_ports_activation_can_activate_while_processing >,
-      .set_active = trampolineStaticFunc< bool, bool, uint32_t, bool, uint32_t, &BasePlugin::audio_ports_activation_set_active >,
+      .can_activate_while_processing = Trampoline< &BasePlugin::audio_ports_activation_can_activate_while_processing >::call,
+      .set_active = Trampoline< &BasePlugin::audio_ports_activation_set_active >::call,
   };
   clap_audio_ports_config_ = clap_plugin_audio_ports_config_t{
-      .count = trampolineStaticFunc< uint32_t, &BasePlugin::audio_ports_config_count >,
-      .get = trampolineStaticFunc< bool, uint32_t, clap_audio_ports_config_t*, &BasePlugin::audio_ports_config_get >,
-      .select = trampolineStaticFunc< bool, clap_id, &BasePlugin::audio_ports_config_select >,
+      .count = Trampoline< &BasePlugin::audio_ports_config_count >::call,
+      .get = Trampoline< &BasePlugin::audio_ports_config_get >::call,
+      .select = Trampoline< &BasePlugin::audio_ports_config_select >::call,
   };
   clap_audio_ports_config_info_ = clap_plugin_audio_ports_config_info_t{
-      .current_config = trampolineStaticFunc< clap_id, &BasePlugin::audio_ports_config_info_current_config >,
-      .get = trampolineStaticFunc< bool, clap_id, uint32_t, bool, clap_audio_port_info_t*, &BasePlugin::audio_ports_config_info_get >,
+      .current_config = Trampoline< &BasePlugin::audio_ports_config_info_current_config >::call,
+      .get = Trampoline< &BasePlugin::audio_ports_config_info_get >::call,
   };
   clap_audio_ports_ = clap_plugin_audio_ports_t{
-      .count = trampolineStaticFunc< uint32_t, bool, &BasePlugin::audio_ports_count >,
-      .get = trampolineStaticFunc< bool, uint32_t, bool, clap_audio_port_info_t*, &BasePlugin::audio_ports_get >,
+      .count = Trampoline< &BasePlugin::audio_ports_count >::call,
+      .get = Trampoline< &BasePlugin::audio_ports_get >::call,
   };
   clap_configurable_audio_ports_ = clap_plugin_configurable_audio_ports_t{
-      .can_apply_configuration = trampolineStaticFunc< bool, clap_audio_port_configuration_request const*, uint32_t, &BasePlugin::configurable_audio_ports_can_apply_configuration >,
-      .apply_configuration = trampolineStaticFunc< bool, clap_audio_port_configuration_request const*, uint32_t, &BasePlugin::configurable_audio_ports_apply_configuration >,
+      .can_apply_configuration = Trampoline< &BasePlugin::configurable_audio_ports_can_apply_configuration >::call,
+      .apply_configuration = Trampoline< &BasePlugin::configurable_audio_ports_apply_configuration >::call,
   };
   clap_context_menu_ = clap_plugin_context_menu_t{
-      .populate = trampolineStaticFunc< bool, clap_context_menu_target_t const*, clap_context_menu_builder_t const*, &BasePlugin::context_menu_populate >,
-      .perform = trampolineStaticFunc< bool, clap_context_menu_target_t const*, clap_id, &BasePlugin::context_menu_perform >,
+      .populate = Trampoline< &BasePlugin::context_menu_populate >::call,
+      .perform = Trampoline< &BasePlugin::context_menu_perform >::call,
   };
   clap_gui_ = clap_plugin_gui_t{
-      .is_api_supported = trampolineStaticFunc< bool, char const*, bool, &BasePlugin::gui_is_api_supported >,
-      .get_preferred_api = trampolineStaticFunc< bool, char const**, bool*, &BasePlugin::gui_get_preferred_api >,
-      .create = trampolineStaticFunc< bool, char const*, bool, &BasePlugin::gui_create >,
-      .destroy = trampolineStaticFunc< void, &BasePlugin::gui_destroy >,
-      .set_scale = trampolineStaticFunc< bool, double, &BasePlugin::gui_set_scale >,
-      .get_size = trampolineStaticFunc< bool, uint32_t*, uint32_t*, &BasePlugin::gui_get_size >,
-      .can_resize = trampolineStaticFunc< bool, &BasePlugin::gui_can_resize >,
-      .get_resize_hints = trampolineStaticFunc< bool, clap_gui_resize_hints_t*, &BasePlugin::gui_get_resize_hints >,
-      .adjust_size = trampolineStaticFunc< bool, uint32_t*, uint32_t*, &BasePlugin::gui_adjust_size >,
-      .set_size = trampolineStaticFunc< bool, uint32_t, uint32_t, &BasePlugin::gui_set_size >,
-      .set_parent = trampolineStaticFunc< bool, clap_window_t const*, &BasePlugin::gui_set_parent >,
-      .set_transient = trampolineStaticFunc< bool, clap_window_t const*, &BasePlugin::gui_set_transient >,
-      .suggest_title = trampolineStaticFunc< void, char const*, &BasePlugin::gui_suggest_title >,
-      .show = trampolineStaticFunc< bool, &BasePlugin::gui_show >,
-      .hide = trampolineStaticFunc< bool, &BasePlugin::gui_hide >,
+      .is_api_supported = Trampoline< &BasePlugin::gui_is_api_supported >::call,
+      .get_preferred_api = Trampoline< &BasePlugin::gui_get_preferred_api >::call,
+      .create = Trampoline< &BasePlugin::gui_create >::call,
+      .destroy = Trampoline< &BasePlugin::gui_destroy >::call,
+      .set_scale = Trampoline< &BasePlugin::gui_set_scale >::call,
+      .get_size = Trampoline< &BasePlugin::gui_get_size >::call,
+      .can_resize = Trampoline< &BasePlugin::gui_can_resize >::call,
+      .get_resize_hints = Trampoline< &BasePlugin::gui_get_resize_hints >::call,
+      .adjust_size = Trampoline< &BasePlugin::gui_adjust_size >::call,
+      .set_size = Trampoline< &BasePlugin::gui_set_size >::call,
+      .set_parent = Trampoline< &BasePlugin::gui_set_parent >::call,
+      .set_transient = Trampoline< &BasePlugin::gui_set_transient >::call,
+      .suggest_title = Trampoline< &BasePlugin::gui_suggest_title >::call,
+      .show = Trampoline< &BasePlugin::gui_show >::call,
+      .hide = Trampoline< &BasePlugin::gui_hide >::call,
   };
   clap_latency_ = clap_plugin_latency_t{
-      .get = trampolineStaticFunc< uint32_t, &BasePlugin::latency_get >,
+      .get = Trampoline< &BasePlugin::latency_get >::call,
   };
   clap_note_name_ = clap_plugin_note_name_t{
-      .count = trampolineStaticFunc< uint32_t, &BasePlugin::note_name_count >,
-      .get = trampolineStaticFunc< bool, uint32_t, clap_note_name_t*, &BasePlugin::note_name_get >,
+      .count = Trampoline< &BasePlugin::note_name_count >::call,
+      .get = Trampoline< &BasePlugin::note_name_get >::call,
   };
   clap_note_ports_ = clap_plugin_note_ports_t{
-      .count = trampolineStaticFunc< uint32_t, bool, &BasePlugin::note_ports_count >,
-      .get = trampolineStaticFunc< bool, uint32_t, bool, clap_note_port_info_t*, &BasePlugin::note_ports_get >,
+      .count = Trampoline< &BasePlugin::note_ports_count >::call,
+      .get = Trampoline< &BasePlugin::note_ports_get >::call,
   };
   clap_param_indication_ = clap_plugin_param_indication_t{
-      .set_mapping = trampolineStaticFunc< void, clap_id, bool, clap_color_t const*, char const*, char const*, &BasePlugin::param_indication_set_mapping >,
-      .set_automation = trampolineStaticFunc< void, clap_id, uint32_t, clap_color_t const*, &BasePlugin::param_indication_set_automation >,
+      .set_mapping = Trampoline< &BasePlugin::param_indication_set_mapping >::call,
+      .set_automation = Trampoline< &BasePlugin::param_indication_set_automation >::call,
   };
   clap_params_ = clap_plugin_params_t{
-      .count = trampolineStaticFunc< uint32_t, &BasePlugin::params_count >,
-      .get_info = trampolineStaticFunc< bool, uint32_t, clap_param_info_t*, &BasePlugin::params_get_info >,
-      .get_value = trampolineStaticFunc< bool, clap_id, double*, &BasePlugin::params_get_value >,
-      .value_to_text = trampolineStaticFunc< bool, clap_id, double, char*, uint32_t, &BasePlugin::params_value_to_text >,
-      .text_to_value = trampolineStaticFunc< bool, clap_id, char const*, double*, &BasePlugin::params_text_to_value >,
-      .flush = trampolineStaticFunc< void, clap_input_events_t const*, clap_output_events_t const*, &BasePlugin::params_flush >,
+      .count = Trampoline< &BasePlugin::params_count >::call,
+      .get_info = Trampoline< &BasePlugin::params_get_info >::call,
+      .get_value = Trampoline< &BasePlugin::params_get_value >::call,
+      .value_to_text = Trampoline< &BasePlugin::params_value_to_text >::call,
+      .text_to_value = Trampoline< &BasePlugin::params_text_to_value >::call,
+      .flush = Trampoline< &BasePlugin::params_flush >::call,
   };
   clap_posix_fd_support_ = clap_plugin_posix_fd_support_t{
-      .on_fd = trampolineStaticFunc< void, int, clap_posix_fd_flags_t, &BasePlugin::posix_fd_support_on_fd >,
+      .on_fd = Trampoline< &BasePlugin::posix_fd_support_on_fd >::call,
   };
   clap_preset_load_ = clap_plugin_preset_load_t{
-      .from_location = trampolineStaticFunc< bool, uint32_t, char const*, char const*, &BasePlugin::preset_load_from_location >,
+      .from_location = Trampoline< &BasePlugin::preset_load_from_location >::call,
   };
   clap_remote_controls_ = clap_plugin_remote_controls_t{
-      .count = trampolineStaticFunc< uint32_t, &BasePlugin::remote_controls_count >,
-      .get = trampolineStaticFunc< bool, uint32_t, clap_remote_controls_page_t*, &BasePlugin::remote_controls_get >,
+      .count = Trampoline< &BasePlugin::remote_controls_count >::call,
+      .get = Trampoline< &BasePlugin::remote_controls_get >::call,
   };
   clap_render_ = clap_plugin_render_t{
-      .has_hard_realtime_requirement = trampolineStaticFunc< bool, &BasePlugin::render_has_hard_realtime_requirement >,
-      .set = trampolineStaticFunc< bool, clap_plugin_render_mode, &BasePlugin::render_set >,
+      .has_hard_realtime_requirement = Trampoline< &BasePlugin::render_has_hard_realtime_requirement >::call,
+      .set = Trampoline< &BasePlugin::render_set >::call,
   };
   clap_state_context_ = clap_plugin_state_context_t{
-      .save = trampolineStaticFunc< bool, clap_ostream_t const*, uint32_t, &BasePlugin::state_context_save >,
-      .load = trampolineStaticFunc< bool, clap_istream_t const*, uint32_t, &BasePlugin::state_context_load >,
+      .save = Trampoline< &BasePlugin::state_context_save >::call,
+      .load = Trampoline< &BasePlugin::state_context_load >::call,
   };
   clap_state_ = clap_plugin_state_t{
-      .save = trampolineStaticFunc< bool, clap_ostream_t const*, &BasePlugin::state_save >,
-      .load = trampolineStaticFunc< bool, clap_istream_t const*, &BasePlugin::state_load >,
+      .save = Trampoline< &BasePlugin::state_save >::call,
+      .load = Trampoline< &BasePlugin::state_load >::call,
   };
   clap_surround_ = clap_plugin_surround_t{
-      .is_channel_mask_supported = trampolineStaticFunc< bool, uint64_t, &BasePlugin::surround_is_channel_mask_supported >,
-      .get_channel_map = trampolineStaticFunc< uint32_t, bool, uint32_t, uint8_t*, uint32_t, &BasePlugin::surround_get_channel_map >,
+      .is_channel_mask_supported = Trampoline< &BasePlugin::surround_is_channel_mask_supported >::call,
+      .get_channel_map = Trampoline< &BasePlugin::surround_get_channel_map >::call,
   };
   clap_tail_ = clap_plugin_tail_t{
-      .get = trampolineStaticFunc< uint32_t, &BasePlugin::tail_get >,
+      .get = Trampoline< &BasePlugin::tail_get >::call,
   };
   clap_thread_pool_ = clap_plugin_thread_pool_t{
-      .exec = trampolineStaticFunc< void, uint32_t, &BasePlugin::thread_pool_exec >,
+      .exec = Trampoline< &BasePlugin::thread_pool_exec >::call,
   };
   clap_timer_support_ = clap_plugin_timer_support_t{
-      .on_timer = trampolineStaticFunc< void, clap_id, &BasePlugin::timer_support_on_timer >,
+      .on_timer = Trampoline< &BasePlugin::timer_support_on_timer >::call,
   };
   clap_track_info_ = clap_plugin_track_info_t{
-      .changed = trampolineStaticFunc< void, &BasePlugin::track_info_changed >,
+      .changed = Trampoline< &BasePlugin::track_info_changed >::call,
   };
   clap_voice_info_ = clap_plugin_voice_info_t{
-      .get = trampolineStaticFunc< bool, clap_voice_info_t*, &BasePlugin::voice_info_get >,
+      .get = Trampoline< &BasePlugin::voice_info_get >::call,
   };
 }
 
